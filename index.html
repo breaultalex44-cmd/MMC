@@ -4,126 +4,842 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="dark">
-<title>Montreal MC — Tactical Media Console</title>
+<title>Montreal MC — Tactical Cyber-Media Console</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-:root{
-  color-scheme:dark;--bg:#070b10;--panel:#0c131b;--panel2:#101b25;--line:#223443;
-  --text:#e8f2f7;--muted:#7e95a4;--green:#72f6b3;--green2:#1bbf82;--amber:#ffc56a;
-  --red:#ff6b78;--glow:rgba(77,245,169,.14);--radius:18px;--mono:"DM Mono",monospace;
-  --ui:"Space Grotesk",system-ui,sans-serif;--scale:1;
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@500;700;800&display=swap');
+
+:root {
+  color-scheme: dark;
+  --bg-core: #04080c;
+  --panel-glass: rgba(12, 22, 33, 0.72);
+  --panel-border: rgba(0, 240, 255, 0.18);
+  --panel-border-glow: rgba(0, 240, 255, 0.4);
+  
+  --text-main: #e2f1f8;
+  --text-muted: #648196;
+  
+  --neon-cyan: #00f0ff;
+  --neon-green: #00ff88;
+  --neon-amber: #ffb700;
+  --neon-rose: #ff2a55;
+  
+  --mono-font: 'Share Tech Mono', monospace;
+  --display-font: 'Syne', sans-serif;
+  --ui-scale: 1;
 }
-*{box-sizing:border-box}
-html{font-size:calc(16px * var(--scale));scroll-behavior:smooth}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% -10%,#17352f 0,transparent 34%),radial-gradient(ellipse at 100% 20%,#122437 0,transparent 35%),var(--bg);color:var(--text);font-family:var(--ui);overflow-x:hidden}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.15;background-image:linear-gradient(rgba(123,196,171,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(123,196,171,.08) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(to bottom,#000,transparent 85%)}
-button,input,select{font:inherit}
-button{cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
-.app{width:min(1680px,100%);margin:auto;padding:clamp(14px,2.2vw,32px);position:relative;z-index:1}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 24px;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(120deg,rgba(17,34,42,.95),rgba(9,15,22,.94));box-shadow:0 16px 50px #0003;margin-bottom:18px}
-.brand{display:flex;align-items:center;gap:15px;min-width:0}
-.brand-mark{display:grid;place-items:center;width:48px;height:48px;border:1px solid #347d64;border-radius:14px;background:var(--glow);color:var(--green);font-size:22px;box-shadow:inset 0 0 24px #45e9a012}
-h1{font-size:clamp(1.25rem,2.4vw,2rem);letter-spacing:.09em;line-height:1.05;margin:0;color:#fff}
-.eyebrow,.mono,.kicker{font-family:var(--mono);letter-spacing:.09em}
-.eyebrow{font-size:.68rem;color:var(--muted);margin-top:7px}
-.header-meta{text-align:right;flex-shrink:0}.clock{font:500 1.1rem var(--mono);color:var(--green)}.connection{font: .64rem var(--mono);color:var(--muted);margin-top:5px;display:flex;align-items:center;gap:7px;justify-content:flex-end}.dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 12px var(--green)}
-.layout{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,.85fr);gap:18px;align-items:stretch}
-.maincol,.sidecol{display:flex;flex-direction:column;gap:18px;min-width:0}
-.panel{border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(145deg,rgba(15,25,34,.97),rgba(9,15,22,.98));box-shadow:0 14px 35px #0002;overflow:hidden;min-width:0}
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px;border-bottom:1px solid var(--line)}
-.panel-title{font-size:.85rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin:0;display:flex;align-items:center;gap:10px}.panel-title:before{content:"";width:3px;height:17px;background:var(--green);border-radius:5px;box-shadow:0 0 10px var(--green)}
-.kicker{font-size:.62rem;color:var(--muted);text-transform:uppercase}
-.panel-body{padding:20px}
-.search-row{display:flex;gap:10px}
-.input,.select{width:100%;min-width:0;color:var(--text);background:#070d13;border:1px solid #2b4350;border-radius:11px;padding:13px 14px;transition:border-color .2s,box-shadow .2s}
-.input::placeholder{color:#617581}.input:focus,.select:focus{border-color:var(--green2);box-shadow:0 0 0 3px #1bbf8218;outline:none}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid #315c50;border-radius:11px;background:#12291f;color:var(--green);padding:12px 15px;font-weight:700;font-size:.78rem;letter-spacing:.045em;transition:transform .18s,background .18s,border-color .18s,box-shadow .18s;white-space:nowrap}
-.btn:hover{background:#194332;border-color:var(--green);box-shadow:0 0 24px #4ef3a016;transform:translateY(-1px)}.btn:active{transform:translateY(0)}
-.btn.primary{background:var(--green);color:#07120d;border-color:var(--green)}.btn.primary:hover{background:#a2ffd0;box-shadow:0 0 24px #4ef3a033}
-.btn.amber{background:#2d2112;color:var(--amber);border-color:#775b30}.btn.amber:hover{background:#493319;border-color:var(--amber)}
-.btn.subtle{background:#101a22;border-color:#2a3a47;color:#d5e2e8}.btn.small{padding:9px 10px;font-size:.72rem}.btn.full{width:100%}
-.player-panel{flex:1;min-height:360px;display:flex;flex-direction:column}
-.player-stage{position:relative;min-height:clamp(280px,44vw,680px);background:#020406;isolation:isolate}
-#youtube-player{position:absolute;inset:0;width:100%;height:100%}#youtube-player iframe{width:100%;height:100%}
-.stage-corners{position:absolute;inset:14px;pointer-events:none;z-index:2;opacity:.7;background:linear-gradient(var(--green) 0 0) left top/18px 2px no-repeat,linear-gradient(var(--green) 0 0) left top/2px 18px no-repeat,linear-gradient(var(--green) 0 0) right top/18px 2px no-repeat,linear-gradient(var(--green) 0 0) right top/2px 18px no-repeat,linear-gradient(var(--green) 0 0) left bottom/18px 2px no-repeat,linear-gradient(var(--green) 0 0) left bottom/2px 18px no-repeat,linear-gradient(var(--green) 0 0) right bottom/18px 2px no-repeat,linear-gradient(var(--green) 0 0) right bottom/2px 18px no-repeat}
-.scanner{position:absolute;z-index:3;left:0;right:0;top:0;height:2px;opacity:0;pointer-events:none;background:var(--amber);box-shadow:0 0 18px var(--amber)}
-.scanning .scanner{opacity:1;animation:scan 1.3s ease-in-out infinite}@keyframes scan{0%{top:0}100%{top:100%}}
-.player-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line);background:#0a1118}.now-playing{font: .68rem var(--mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.status-pill{font: .62rem var(--mono);padding:6px 9px;border:1px solid #315243;border-radius:99px;color:var(--green);white-space:nowrap}
-.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}.stat{border:1px solid var(--line);background:#080f15;border-radius:13px;padding:15px;position:relative;overflow:hidden}.stat:after{content:"";position:absolute;right:-25px;bottom:-40px;width:100px;height:100px;border-radius:50%;background:var(--glow);filter:blur(20px)}.stat-label{font: .62rem var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.07em}.stat-value{position:relative;z-index:1;font:500 clamp(1.25rem,2vw,1.8rem) var(--mono);color:#fff;margin-top:10px;white-space:nowrap}.stat.eta .stat-value{color:var(--amber)}.section-label{font: .65rem var(--mono);color:#89a89d;text-transform:uppercase;letter-spacing:.09em;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid #20372f}
-.seek-section{margin-bottom:20px}.seek-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.seek-grid .btn{padding:10px 2px;font-size:.72rem}
-.control-group{margin-top:18px}.quality-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.quality-top label{font: .68rem var(--mono);color:#b6c9d1;letter-spacing:.06em}.actual-quality{font: .62rem var(--mono);color:var(--green);text-align:right}.quality-note{font-size:.7rem;color:var(--muted);line-height:1.5;margin:9px 0 0}.quality-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
-.quality-details{margin-top:12px;padding:12px;border:1px solid var(--line);background:#080f15;border-radius:11px;font:.65rem/1.7 var(--mono);color:var(--muted)}.quality-details strong{color:var(--text);font-weight:500}.quality-details .good{color:var(--green)}.quality-details .warn{color:var(--amber)}
-.utility-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}.utility-row .btn{white-space:normal}
-.settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding-top:15px;border-top:1px solid var(--line)}.settings-row label{font-size:.76rem;color:#bdcbd1}.settings-row select{width:115px;padding:8px}
-.toast{position:fixed;right:22px;top:22px;z-index:1000;width:min(370px,calc(100vw - 32px));padding:15px 17px;border:1px solid #3a6c59;border-left:4px solid var(--green);border-radius:12px;background:#0d1917;box-shadow:0 20px 70px #0008;transform:translateX(calc(100% + 35px));opacity:0;transition:transform .3s,opacity .3s;pointer-events:none}.toast.show{transform:translateX(0);opacity:1}.toast-title{font:500 .7rem var(--mono);letter-spacing:.1em;color:var(--green);margin-bottom:6px}.toast-message{font-size:.82rem;line-height:1.45;color:#e1ece8}.toast.error{border-left-color:var(--red)}.toast.error .toast-title{color:var(--red)}
-.footer{display:flex;justify-content:space-between;gap:12px;color:#5f7480;font:.62rem var(--mono);padding:18px 3px 3px}
-@media(max-width:1000px){.layout{grid-template-columns:1fr}.player-stage{min-height:clamp(260px,58vw,580px)}.sidecol{display:grid;grid-template-columns:1fr 1fr;align-items:start}.sidecol .panel:first-child{grid-column:1/-1}}
-@media(max-width:640px){.app{padding:10px}.topbar{padding:15px;align-items:flex-start}.brand{gap:10px}.brand-mark{width:40px;height:40px}.header-meta{display:none}.layout,.maincol,.sidecol{gap:12px}.sidecol{display:flex}.panel-head{padding:14px 15px}.panel-body{padding:15px}.search-row{flex-direction:column}.search-row .btn{width:100%}.player-stage{min-height:240px}.stat-grid{gap:8px}.stat{padding:12px}.stat-value{font-size:1.25rem}.seek-grid{gap:5px}.seek-grid .btn{font-size:.65rem;padding:10px 0}.footer{flex-direction:column}.utility-row{grid-template-columns:1fr}.quality-actions{grid-template-columns:1fr 1fr}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  font-size: calc(16px * var(--ui-scale));
+  scroll-behavior: smooth;
+  background-color: var(--bg-core);
+}
+
+body {
+  min-height: 100vh;
+  color: var(--text-main);
+  font-family: var(--display-font);
+  background: 
+    radial-gradient(circle at 15% 15%, rgba(0, 240, 255, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 85% 85%, rgba(0, 255, 136, 0.05) 0%, transparent 45%),
+    linear-gradient(180deg, #020407 0%, #070e17 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+/* Tactical Grid Background */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: 
+    linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+button, input, select { font: inherit; }
+button { cursor: pointer; border: none; background: none; }
+
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--neon-cyan);
+  outline-offset: 2px;
+}
+
+/* App Layout */
+.app-container {
+  max-width: 1720px;
+  margin: 0 auto;
+  padding: clamp(12px, 2vw, 28px);
+  position: relative;
+  z-index: 1;
+}
+
+/* Header Bar */
+.command-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 28px;
+  background: var(--panel-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  margin-bottom: 20px;
+}
+
+.brand-unit {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.brand-hexagon {
+  width: 44px;
+  height: 44px;
+  background: rgba(0, 240, 255, 0.1);
+  border: 1px solid var(--neon-cyan);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  display: grid;
+  place-items: center;
+  color: var(--neon-cyan);
+  font-family: var(--mono-font);
+  font-size: 1.2rem;
+  box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+}
+
+.brand-title {
+  font-size: clamp(1.2rem, 2vw, 1.75rem);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #fff;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #fff, var(--neon-cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.brand-subtitle {
+  font-family: var(--mono-font);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  letter-spacing: 0.15em;
+  margin-top: 2px;
+}
+
+.header-telemetry {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.clock-display {
+  font-family: var(--mono-font);
+  font-size: 1.2rem;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
+}
+
+.status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono-font);
+  font-size: 0.7rem;
+  color: var(--neon-green);
+  letter-spacing: 0.1em;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--neon-green);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--neon-green);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(0.95); opacity: 0.8; }
+  50% { transform: scale(1.2); opacity: 1; box-shadow: 0 0 18px var(--neon-green); }
+  100% { transform: scale(0.95); opacity: 0.8; }
+}
+
+/* Grid Layout */
+.grid-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(320px, 0.9fr);
+  gap: 20px;
+}
+
+.column-main, .column-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Cyber Panels */
+.cyber-panel {
+  background: var(--panel-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  position: relative;
+  transition: border-color 0.3s ease;
+}
+
+.cyber-panel:hover {
+  border-color: rgba(0, 240, 255, 0.3);
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px;
+  background: rgba(0, 240, 255, 0.03);
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.panel-heading {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.panel-heading::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 14px;
+  background: var(--neon-cyan);
+  box-shadow: 0 0 8px var(--neon-cyan);
+}
+
+.panel-tag {
+  font-family: var(--mono-font);
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+}
+
+.panel-content {
+  padding: 20px;
+}
+
+/* Target Inputs */
+.input-group {
+  display: flex;
+  gap: 12px;
+}
+
+.cyber-input {
+  flex: 1;
+  background: rgba(4, 10, 16, 0.8);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  color: var(--text-main);
+  font-family: var(--mono-font);
+  font-size: 0.85rem;
+  transition: all 0.25s ease;
+}
+
+.cyber-input::placeholder {
+  color: rgba(100, 129, 150, 0.5);
+}
+
+.cyber-input:focus {
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+  outline: none;
+}
+
+.cyber-select {
+  width: 100%;
+  background: rgba(4, 10, 16, 0.8);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: var(--text-main);
+  font-family: var(--mono-font);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.cyber-select:focus {
+  border-color: var(--neon-cyan);
+  outline: none;
+}
+
+/* Buttons */
+.cyber-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: rgba(0, 240, 255, 0.08);
+  border: 1px solid var(--neon-cyan);
+  border-radius: 10px;
+  color: var(--neon-cyan);
+  font-family: var(--mono-font);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.1);
+  white-space: nowrap;
+}
+
+.cyber-button:hover {
+  background: var(--neon-cyan);
+  color: #020407;
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+  transform: translateY(-2px);
+}
+
+.cyber-button:active {
+  transform: translateY(0);
+}
+
+.cyber-button.primary {
+  background: var(--neon-cyan);
+  color: #020407;
+}
+
+.cyber-button.primary:hover {
+  background: #66f4ff;
+  box-shadow: 0 0 25px rgba(0, 240, 255, 0.6);
+}
+
+.cyber-button.warning {
+  background: rgba(255, 183, 0, 0.1);
+  border-color: var(--neon-amber);
+  color: var(--neon-amber);
+}
+
+.cyber-button.warning:hover {
+  background: var(--neon-amber);
+  color: #020407;
+  box-shadow: 0 0 20px rgba(255, 183, 0, 0.4);
+}
+
+.cyber-button.subtle {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.15);
+  color: var(--text-main);
+}
+
+.cyber-button.subtle:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: #fff;
+}
+
+.cyber-button.btn-sm {
+  padding: 8px 12px;
+  font-size: 0.7rem;
+}
+
+.cyber-button.btn-full {
+  width: 100%;
+}
+
+/* Video Player Display Stage */
+.stage-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.player-stage {
+  position: relative;
+  min-height: clamp(300px, 42vw, 680px);
+  background: #000;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+#youtube-player {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#youtube-player iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+/* Scanning Overlay Animation */
+.scanline {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 240, 255, 0) 0%,
+    rgba(0, 240, 255, 0.12) 50%,
+    rgba(0, 240, 255, 0) 100%
+  );
+  height: 20%;
+  opacity: 0;
+}
+
+.scanning .scanline {
+  opacity: 1;
+  animation: scan 1.5s ease-in-out infinite;
+}
+
+@keyframes scan {
+  0% { top: -20%; }
+  100% { top: 120%; }
+}
+
+.stage-hud-overlay {
+  position: absolute;
+  inset: 12px;
+  pointer-events: none;
+  z-index: 4;
+  border: 1px solid rgba(0, 240, 255, 0.15);
+  border-radius: 8px;
+}
+
+.stage-hud-overlay::before, .stage-hud-overlay::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--neon-cyan);
+}
+
+.stage-hud-overlay::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+.stage-hud-overlay::after { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+
+.player-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 18px;
+  background: rgba(4, 10, 16, 0.95);
+  border-top: 1px solid var(--panel-border);
+  font-family: var(--mono-font);
+}
+
+.now-playing-text {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 70%;
+}
+
+.status-badge {
+  font-size: 0.65rem;
+  padding: 4px 10px;
+  border: 1px solid var(--neon-green);
+  border-radius: 20px;
+  color: var(--neon-green);
+  background: rgba(0, 255, 136, 0.05);
+}
+
+/* Sidebar Analytics & Controls */
+.telemetry-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.metric-card {
+  background: rgba(4, 10, 16, 0.6);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.metric-label {
+  font-family: var(--mono-font);
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.metric-value {
+  font-family: var(--mono-font);
+  font-size: clamp(1.1rem, 1.8vw, 1.5rem);
+  font-weight: 700;
+  color: #fff;
+  margin-top: 6px;
+}
+
+.metric-card.eta .metric-value {
+  color: var(--neon-amber);
+}
+
+.section-divider {
+  font-family: var(--mono-font);
+  font-size: 0.65rem;
+  color: var(--neon-cyan);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.15);
+}
+
+.seek-btn-group {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.seek-btn-group .cyber-button {
+  padding: 8px 0;
+  font-size: 0.7rem;
+}
+
+/* Resolution Engine Styles */
+.quality-control-block {
+  margin-top: 10px;
+  background: rgba(4, 10, 16, 0.4);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.quality-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.quality-header label {
+  font-family: var(--mono-font);
+  font-size: 0.72rem;
+  color: var(--text-main);
+}
+
+.active-quality-tag {
+  font-family: var(--mono-font);
+  font-size: 0.68rem;
+  color: var(--neon-cyan);
+  font-weight: 700;
+}
+
+.quality-actions-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.quality-info-box {
+  margin-top: 12px;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px dashed var(--panel-border);
+  border-radius: 8px;
+  font-family: var(--mono-font);
+  font-size: 0.65rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.quality-info-box strong { color: var(--text-main); }
+.quality-info-box .status-good { color: var(--neon-green); }
+.quality-info-box .status-warn { color: var(--neon-amber); }
+
+.utility-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.scale-control-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--panel-border);
+}
+
+.scale-control-row label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.scale-control-row select {
+  width: 120px;
+}
+
+/* Toast Notifications */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+  width: min(380px, calc(100vw - 48px));
+  pointer-events: none;
+}
+
+.toast-message-box {
+  background: rgba(6, 15, 24, 0.95);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--neon-cyan);
+  border-left: 4px solid var(--neon-cyan);
+  border-radius: 10px;
+  padding: 14px 18px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+  transform: translateY(100px);
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+.toast-message-box.active {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.toast-message-box.error {
+  border-color: var(--neon-rose);
+  border-left-color: var(--neon-rose);
+}
+
+.toast-header {
+  font-family: var(--mono-font);
+  font-size: 0.7rem;
+  color: var(--neon-cyan);
+  letter-spacing: 0.1em;
+  margin-bottom: 4px;
+}
+
+.toast-message-box.error .toast-header { color: var(--neon-rose); }
+
+.toast-body {
+  font-size: 0.8rem;
+  color: var(--text-main);
+  line-height: 1.4;
+}
+
+.app-footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 20px 4px 0;
+  font-family: var(--mono-font);
+  font-size: 0.62rem;
+  color: var(--text-muted);
+}
+
+/* Responsive Adaptations */
+@media (max-width: 1024px) {
+  .grid-layout { grid-template-columns: 1fr; }
+  .column-sidebar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .column-sidebar .cyber-panel:first-child { grid-column: 1 / -1; }
+}
+
+@media (max-width: 640px) {
+  .command-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .header-telemetry { display: none; }
+  .column-sidebar { display: flex; flex-direction: column; }
+  .input-group { flex-direction: column; }
+  .input-group .cyber-button { width: 100%; }
+  .seek-btn-group .cyber-button { font-size: 0.6rem; }
+  .utility-grid { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
-<div class="app">
-  <header class="topbar">
-    <div class="brand"><div class="brand-mark">⌁</div><div><h1>MONTREAL MC</h1><div class="eyebrow">MILITARY COMMAND // TACTICAL VIEWING LINK</div></div></div>
-    <div class="header-meta"><div id="sys-time" class="clock">00:00:00</div><div class="connection"><span class="dot"></span>LOCAL SYSTEM ONLINE</div></div>
+
+<div class="app-container">
+  <header class="command-header">
+    <div class="brand-unit">
+      <div class="brand-hexagon">⌁</div>
+      <div>
+        <div class="brand-title">MONTREAL MC</div>
+        <div class="brand-subtitle">TACTICAL COMMAND // MEDIA MATRIX CONSOLE</div>
+      </div>
+    </div>
+    <div class="header-telemetry">
+      <div id="sys-time" class="clock-display">00:00:00</div>
+      <div class="status-indicator">
+        <span class="pulse-dot"></span>
+        SYSTEM ONLINE
+      </div>
+    </div>
   </header>
 
-  <main class="layout">
-    <div class="maincol">
-      <section class="panel">
-        <div class="panel-head"><h2 class="panel-title">Surface-to-air unit</h2><span class="kicker">01 / TARGET INPUT</span></div>
-        <div class="panel-body">
-          <div class="search-row"><input id="target-input" class="input" type="text" autocomplete="off" placeholder="Paste a YouTube URL or enter an 11-character video ID…" aria-label="YouTube URL or video ID"><button id="search-btn" class="btn primary" onclick="engageSearch()">↗ &nbsp; LOAD VIDEO</button></div>
+  <main class="grid-layout">
+    <!-- Main Viewport Column -->
+    <div class="column-main">
+      <!-- Input Panel -->
+      <section class="cyber-panel">
+        <div class="panel-header">
+          <h2 class="panel-heading">Target Acquisition</h2>
+          <span class="panel-tag">SYS//INPUT 01</span>
+        </div>
+        <div class="panel-content">
+          <div class="input-group">
+            <input id="target-input" class="cyber-input" type="text" autocomplete="off" placeholder="Paste YouTube Link or enter 11-char Video ID..." aria-label="YouTube Target Link">
+            <button id="search-btn" class="cyber-button primary" onclick="engageSearch()">
+              <span>⌖ LOAD STREAM</span>
+            </button>
+          </div>
         </div>
       </section>
 
-      <section class="panel player-panel" id="video-wrapper">
-        <div class="panel-head"><h2 class="panel-title">Live viewing window</h2><span class="kicker">STREAM DECK / 01</span></div>
-        <div class="player-stage" id="player-stage"><div class="scanner"></div><div class="stage-corners"></div><div id="youtube-player"></div></div>
-        <div class="player-footer"><div class="now-playing" id="player-status">PLAYER INITIALIZING…</div><div class="status-pill" id="playback-pill">STANDBY</div></div>
+      <!-- Player Stage Panel -->
+      <section class="cyber-panel stage-panel" id="video-wrapper">
+        <div class="panel-header">
+          <h2 class="panel-heading">Tactical Display Stage</h2>
+          <span class="panel-tag">LIVE FEED</span>
+        </div>
+        <div class="player-stage" id="player-stage">
+          <div class="scanline"></div>
+          <div class="stage-hud-overlay"></div>
+          <div id="youtube-player"></div>
+        </div>
+        <div class="player-bar">
+          <div class="now-playing-text" id="player-status">SYSTEM INITIALIZING...</div>
+          <div class="status-badge" id="playback-pill">STANDBY</div>
+        </div>
       </section>
     </div>
 
-    <aside class="sidecol">
-      <section class="panel">
-        <div class="panel-head"><h2 class="panel-title">Niagara garrison</h2><span class="kicker">02 / CONTROL</span></div>
-        <div class="panel-body">
-          <div class="stat-grid">
-            <div class="stat"><div class="stat-label">Time remaining</div><div id="time-remaining" class="stat-value">--:--</div></div>
-            <div class="stat eta"><div class="stat-label">Estimated finish</div><div id="time-eta" class="stat-value">--:--:--</div></div>
+    <!-- Sidebar Controls Column -->
+    <aside class="column-sidebar">
+      <section class="cyber-panel">
+        <div class="panel-header">
+          <h2 class="panel-heading">Control Garrison</h2>
+          <span class="panel-tag">TELEMETRY</span>
+        </div>
+        <div class="panel-content">
+          <!-- Time Metrics -->
+          <div class="telemetry-grid">
+            <div class="metric-card">
+              <div class="metric-label">Time Remaining</div>
+              <div id="time-remaining" class="metric-value">--:--</div>
+            </div>
+            <div class="metric-card eta">
+              <div class="metric-label">Estimated Finish</div>
+              <div id="time-eta" class="metric-value">--:--:--</div>
+            </div>
           </div>
-          <div class="seek-section">
-            <h3 class="section-label">Retrograde time shift</h3>
-            <div class="seek-grid"><button class="btn" onclick="seekVideo(-5)">−5s</button><button class="btn" onclick="seekVideo(-10)">−10s</button><button class="btn" onclick="seekVideo(-25)">−25s</button><button class="btn" onclick="seekVideo(-50)">−50s</button><button class="btn" onclick="seekVideo(-60)">−1m</button></div>
+
+          <!-- Time Shift controls -->
+          <div class="section-divider">Retrograde Shift</div>
+          <div class="seek-btn-group">
+            <button class="cyber-button subtle" onclick="seekVideo(-5)">-5s</button>
+            <button class="cyber-button subtle" onclick="seekVideo(-10)">-10s</button>
+            <button class="cyber-button subtle" onclick="seekVideo(-25)">-25s</button>
+            <button class="cyber-button subtle" onclick="seekVideo(-50)">-50s</button>
+            <button class="cyber-button subtle" onclick="seekVideo(-60)">-1m</button>
           </div>
-          <div class="seek-section">
-            <h3 class="section-label">Prograde time shift</h3>
-            <div class="seek-grid"><button class="btn" onclick="seekVideo(5)">+5s</button><button class="btn" onclick="seekVideo(10)">+10s</button><button class="btn" onclick="seekVideo(25)">+25s</button><button class="btn" onclick="seekVideo(50)">+50s</button><button class="btn" onclick="seekVideo(60)">+1m</button></div>
+
+          <div class="section-divider">Prograde Shift</div>
+          <div class="seek-btn-group">
+            <button class="cyber-button subtle" onclick="seekVideo(5)">+5s</button>
+            <button class="cyber-button subtle" onclick="seekVideo(10)">+10s</button>
+            <button class="cyber-button subtle" onclick="seekVideo(25)">+25s</button>
+            <button class="cyber-button subtle" onclick="seekVideo(50)">+50s</button>
+            <button class="cyber-button subtle" onclick="seekVideo(60)">+1m</button>
           </div>
-          <div class="control-group">
-            <div class="quality-top"><label for="quality-selector">Resolution request</label><span id="actual-quality" class="actual-quality">DETECTING…</span></div>
-            <select id="quality-selector" class="select" onchange="overrideQuality()">
-              <option value="auto">Auto — recommended</option>
-              <option value="tiny">144p</option><option value="small">240p</option><option value="medium">360p</option>
-              <option value="large">480p</option><option value="hd720">720p HD</option><option value="hd1080">1080p Full HD</option>
-              <option value="hd1440">1440p QHD</option><option value="hd2160">2160p 4K UHD</option><option value="highres">Highest available</option>
+
+          <!-- Debugged Resolution Selector Engine -->
+          <div class="quality-control-block">
+            <div class="quality-header">
+              <label for="quality-selector">Resolution Engine</label>
+              <span id="actual-quality" class="active-quality-tag">DETECTING...</span>
+            </div>
+            <select id="quality-selector" class="cyber-select" onchange="overrideQuality()">
+              <option value="auto">Auto — Adaptive</option>
+              <option value="tiny">144p Low</option>
+              <option value="small">240p Mobile</option>
+              <option value="medium">360p Standard</option>
+              <option value="large">480p High</option>
+              <option value="hd720">720p HD</option>
+              <option value="hd1080">1080p Full HD</option>
+              <option value="hd1440">1440p QHD</option>
+              <option value="hd2160">2160p 4K UHD</option>
+              <option value="highres">Max Available</option>
             </select>
-            <div class="quality-actions"><button class="btn small" onclick="refreshQuality()">↻ &nbsp; CHECK QUALITY</button><button class="btn small" onclick="requestBestQuality()">↑ &nbsp; BEST AVAILABLE</button></div>
-            <p class="quality-note">This sends a quality request to YouTube and checks what the player reports. YouTube may override it based on the source, device, bandwidth, codec, or its own adaptive playback rules.</p>
-            <div id="quality-details" class="quality-details"><div>Requested: <strong>Auto</strong></div><div>Active stream: <strong>Waiting for player…</strong></div><div>Available levels: <strong>Waiting for player…</strong></div></div>
+            <div class="quality-actions-grid">
+              <button class="cyber-button btn-sm subtle" onclick="refreshQuality()">↻ RE-CHECK</button>
+              <button class="cyber-button btn-sm warning" onclick="requestBestQuality()">↑ FORCE MAX</button>
+            </div>
+            <div id="quality-details" class="quality-info-box">
+              <div>Requested: <strong>Auto</strong></div>
+              <div>Active Stream: <strong>Waiting for player...</strong></div>
+              <div>Available Levels: <strong>Waiting for player...</strong></div>
+            </div>
           </div>
-          <div class="utility-row"><button class="btn amber full" onclick="engageAbsoluteFullscreen()">⛶ &nbsp; FULLSCREEN PLAYER</button><button class="btn subtle full" onclick="toggleTheater()">▣ &nbsp; THEATER MODE</button></div>
-          <div class="settings-row"><label for="ui-scale">Interface scale</label><select id="ui-scale" class="select" onchange="setUiScale(this.value)"><option value="0.9">Compact</option><option value="1" selected>Standard</option><option value="1.1">Large</option><option value="1.2">Extra large</option></select></div>
+
+          <!-- Utility Options -->
+          <div class="utility-grid">
+            <button class="cyber-button warning btn-full" onclick="engageAbsoluteFullscreen()">⛶ FULLSCREEN</button>
+            <button class="cyber-button subtle btn-full" onclick="toggleTheater()">▣ THEATER</button>
+          </div>
+
+          <!-- UI Scaling -->
+          <div class="scale-control-row">
+            <label for="ui-scale">Interface Scale</label>
+            <select id="ui-scale" class="cyber-select" onchange="setUiScale(this.value)">
+              <option value="0.9">Compact</option>
+              <option value="1" selected>Standard</option>
+              <option value="1.1">Large</option>
+              <option value="1.2">Extra Large</option>
+            </select>
+          </div>
         </div>
       </section>
     </aside>
   </main>
-  <footer class="footer"><span>MONTREAL MC // MEDIA CONTROL INTERFACE</span><span>QUALITY IS REQUESTED, NOT GUARANTEED BY THE EMBED API</span></footer>
+
+  <footer class="app-footer">
+    <span>MONTREAL MC // COMMAND CONSOLE</span>
+    <span>RESOLUTIONS DEPEND ON YOUTUBE HTML5 ADAPTIVE STREAMING ENGINE</span>
+  </footer>
 </div>
 
-<div id="notification-toast" class="toast" role="status" aria-live="polite"><div id="toast-title" class="toast-title">SYSTEM MESSAGE</div><div id="toast-message" class="toast-message"></div></div>
+<!-- Notification Toast System -->
+<div class="toast-container">
+  <div id="notification-toast" class="toast-message-box" role="status" aria-live="polite">
+    <div id="toast-title" class="toast-header">SYSTEM MESSAGE</div>
+    <div id="toast-message" class="toast-body"></div>
+  </div>
+</div>
 
 <script>
 let player = null;
@@ -131,7 +847,21 @@ let timeUpdateInterval = null;
 let toastTimeout = null;
 let requestedQuality = 'auto';
 let theaterMode = false;
-const qualityLabels = {auto:'Auto',tiny:'144p',small:'240p',medium:'360p',large:'480p',hd720:'720p',hd1080:'1080p',hd1440:'1440p',hd2160:'2160p 4K',highres:'Highest available'};
+
+const qualityLabels = {
+  auto: 'Auto',
+  tiny: '144p',
+  small: '240p',
+  medium: '360p',
+  large: '480p',
+  hd720: '720p HD',
+  hd1080: '1080p Full HD',
+  hd1440: '1440p QHD',
+  hd2160: '2160p 4K',
+  highres: 'Highest Available'
+};
+
+// Initialize YouTube IFrame API
 const apiScript = document.createElement('script');
 apiScript.src = 'https://www.youtube.com/iframe_api';
 apiScript.async = true;
@@ -139,153 +869,251 @@ document.head.appendChild(apiScript);
 
 function onYouTubeIframeAPIReady() {
   player = new YT.Player('youtube-player', {
-    width:'100%',height:'100%',videoId:'M7lc1UVf-VE',
-    playerVars:{playsinline:1,controls:1,rel:0,modestbranding:1,iv_load_policy:3},
-    events:{onReady:onPlayerReady,onStateChange:onPlayerStateChange,onError:onPlayerError}
+    width: '100%',
+    height: '100%',
+    videoId: 'M7lc1UVf-VE',
+    playerVars: {
+      playsinline: 1,
+      controls: 1,
+      rel: 0,
+      modestbranding: 1,
+      iv_load_policy: 3
+    },
+    events: {
+      onReady: onPlayerReady,
+      onStateChange: onPlayerStateChange,
+      onError: onPlayerError
+    }
   });
 }
+
 function onPlayerReady() {
-  document.getElementById('player-status').textContent = 'PLAYER READY · SELECT A TARGET OR START WATCHING';
+  document.getElementById('player-status').textContent = 'SYSTEM READY // SELECT TARGET STREAM';
   document.getElementById('playback-pill').textContent = 'READY';
   startTimeTracking();
   refreshQuality();
 }
+
 function onPlayerStateChange(event) {
   const pill = document.getElementById('playback-pill');
   const status = document.getElementById('player-status');
+
   if (event.data === YT.PlayerState.PLAYING) {
-    pill.textContent = 'PLAYING'; status.textContent = 'STREAM ACTIVE · PLAYBACK RUNNING';
-    if (requestedQuality !== 'auto') applyQualityRequest(requestedQuality);
+    pill.textContent = 'LIVE';
+    status.textContent = 'STREAM ACTIVE // PLAYBACK RUNNING';
+    if (requestedQuality !== 'auto') {
+      applyQualityRequest(requestedQuality);
+    }
   } else if (event.data === YT.PlayerState.PAUSED) {
-    pill.textContent = 'PAUSED'; status.textContent = 'STREAM PAUSED';
+    pill.textContent = 'PAUSED';
+    status.textContent = 'STREAM PAUSED';
   } else if (event.data === YT.PlayerState.BUFFERING) {
-    pill.textContent = 'BUFFERING'; status.textContent = 'BUFFERING · ADJUSTING STREAM';
+    pill.textContent = 'BUFFERING';
+    status.textContent = 'BUFFERING // ADJUSTING STREAM';
   } else if (event.data === YT.PlayerState.ENDED) {
-    pill.textContent = 'COMPLETE'; status.textContent = 'PLAYBACK COMPLETE';
+    pill.textContent = 'FINISHED';
+    status.textContent = 'STREAM ENDED';
   } else if (event.data === YT.PlayerState.CUED) {
-    pill.textContent = 'CUED'; status.textContent = 'VIDEO CUED · READY TO PLAY';
+    pill.textContent = 'CUED';
+    status.textContent = 'TARGET CUED // READY';
   }
   refreshQuality();
 }
-function onPlayerError(event) {
-  const messages = {2:'The video ID or request is invalid.',5:'The video could not be played in the HTML5 player.',100:'Video unavailable, removed, or private.',101:'The owner does not allow embedded playback.',150:'The owner does not allow embedded playback.'};
-  showToast('PLAYBACK ERROR', messages[event.data] || ('YouTube player error (' + event.data + ').'), true);
-  document.getElementById('playback-pill').textContent = 'ERROR';
-  document.getElementById('player-status').textContent = 'PLAYBACK ERROR · CHECK VIDEO AVAILABILITY';
-}
-function playerReady() { return player && typeof player.getCurrentTime === 'function'; }
 
+function onPlayerError(event) {
+  const errors = {
+    2: 'Invalid Video Target ID.',
+    5: 'HTML5 Player playback error.',
+    100: 'Video target is private or unavailable.',
+    101: 'Owner blocks embedded streaming.',
+    150: 'Owner blocks embedded streaming.'
+  };
+  showToast('PLAYBACK ERROR', errors[event.data] || `Player error code (${event.data})`, true);
+  document.getElementById('playback-pill').textContent = 'ERROR';
+  document.getElementById('player-status').textContent = 'ERROR // STREAM UNAVAILABLE';
+}
+
+function playerReady() {
+  return player && typeof player.getCurrentTime === 'function';
+}
+
+/* Seek Controls */
 function seekVideo(seconds) {
-  if (!playerReady()) return showToast('PLAYER NOT READY','Wait for the video player to finish initializing.',true);
+  if (!playerReady()) return showToast('SYSTEM BUSY', 'Wait for player initialization.', true);
   const duration = Number(player.getDuration()) || 0;
   const current = Number(player.getCurrentTime()) || 0;
-  player.seekTo(Math.max(0, Math.min(duration || Infinity, current + seconds)), true);
-  showToast('TIME SHIFT', (seconds > 0 ? 'Advanced ' : 'Rewound ') + Math.abs(seconds) + ' seconds.');
+  const targetTime = Math.max(0, Math.min(duration || Infinity, current + seconds));
+  player.seekTo(targetTime, true);
+  showToast('TIME SHIFT', `${seconds > 0 ? 'Advanced' : 'Rewound'} ${Math.abs(seconds)} seconds.`);
 }
+
+/* Fullscreen and Display Modes */
 function engageAbsoluteFullscreen() {
-  const target = document.getElementById('player-stage');
-  const request = target.requestFullscreen || target.webkitRequestFullscreen || target.msRequestFullscreen;
-  if (request) Promise.resolve(request.call(target)).catch(() => showToast('FULLSCREEN BLOCKED','Use the browser fullscreen controls if this request was blocked.',true));
-  else showToast('FULLSCREEN UNSUPPORTED','This browser does not expose a fullscreen API.',true);
+  const stage = document.getElementById('player-stage');
+  const request = stage.requestFullscreen || stage.webkitRequestFullscreen || stage.msRequestFullscreen;
+  if (request) {
+    Promise.resolve(request.call(stage)).catch(() => {
+      showToast('FULLSCREEN ERROR', 'Fullscreen blocked by browser policy.', true);
+    });
+  } else {
+    showToast('UNSUPPORTED', 'Fullscreen API not supported by browser.', true);
+  }
 }
+
 function toggleTheater() {
   theaterMode = !theaterMode;
-  document.body.classList.toggle('theater-mode', theaterMode);
-  let style = document.getElementById('theater-style');
-  if (!style) { style = document.createElement('style'); style.id = 'theater-style'; document.head.appendChild(style); }
-  style.textContent = theaterMode ? '.layout{grid-template-columns:minmax(0,1fr)}.sidecol{display:grid;grid-template-columns:minmax(280px,560px);justify-content:center}.player-stage{min-height:min(68vw,78vh)}' : '';
-  showToast('DISPLAY MODE', theaterMode ? 'Theater mode enabled.' : 'Standard layout restored.');
+  let styleElem = document.getElementById('theater-style-tag');
+  if (!styleElem) {
+    styleElem = document.createElement('style');
+    styleElem.id = 'theater-style-tag';
+    document.head.appendChild(styleElem);
+  }
+
+  if (theaterMode) {
+    styleElem.textContent = `
+      .grid-layout { grid-template-columns: minmax(0, 1fr) !important; }
+      .column-sidebar { display: grid; grid-template-columns: minmax(300px, 600px); justify-content: center; }
+      .player-stage { min-height: min(70vw, 80vh) !important; }
+    `;
+    showToast('DISPLAY MODE', 'Theater Layout engaged.');
+  } else {
+    styleElem.textContent = '';
+    showToast('DISPLAY MODE', 'Standard Layout restored.');
+  }
 }
+
+/* Quality & Resolution Selection Engine Debug Fix */
 function overrideQuality() {
   requestedQuality = document.getElementById('quality-selector').value;
-  if (requestedQuality === 'auto') {
-    if (playerReady() && typeof player.setPlaybackQuality === 'function') player.setPlaybackQuality('default');
-    showToast('ADAPTIVE QUALITY', 'Automatic quality selected. YouTube will choose the stream level.');
-  } else {
-    applyQualityRequest(requestedQuality);
-    showToast('QUALITY REQUEST SENT', 'Requested ' + (qualityLabels[requestedQuality] || requestedQuality) + '. YouTube may choose a different level.');
-  }
-  refreshQuality();
+  applyQualityRequest(requestedQuality);
 }
+
 function applyQualityRequest(level) {
   if (!playerReady()) return;
   try {
-    if (typeof player.setPlaybackQuality === 'function') player.setPlaybackQuality(level);
-    // Retry during active playback because the iframe API may ignore requests before stream selection.
-    if (typeof player.setPlaybackQualityRange === 'function') player.setPlaybackQualityRange(level, level);
-  } catch (_) {}
+    // 1. Send quality change request
+    if (typeof player.setPlaybackQuality === 'function') {
+      player.setPlaybackQuality(level === 'auto' ? 'default' : level);
+    }
+    // 2. Set quality range if method exists
+    if (typeof player.setPlaybackQualityRange === 'function') {
+      player.setPlaybackQualityRange(level, level);
+    }
+    
+    // 3. Fallback check: YouTube HTML5 API limits explicit quality selection
+    setTimeout(refreshQuality, 500);
+
+    const levelText = qualityLabels[level] || level;
+    showToast('QUALITY REQUESTED', `Requested ${levelText}. YouTube selects matching streams dynamically based on bandwidth and viewport size.`);
+  } catch (err) {
+    showToast('QUALITY ERROR', 'Failed to update quality level.', true);
+  }
 }
+
 function requestBestQuality() {
   requestedQuality = 'highres';
   document.getElementById('quality-selector').value = 'highres';
   applyQualityRequest('highres');
-  showToast('BEST-QUALITY REQUEST', 'Asked YouTube for the highest available level. The active resolution will be reported below if the API exposes it.');
-  refreshQuality();
 }
+
 function refreshQuality() {
-  const actual = document.getElementById('actual-quality');
-  const details = document.getElementById('quality-details');
-  if (!playerReady()) { actual.textContent = 'WAITING…'; return; }
-  let active = 'Not reported';
-  let available = [];
-  try { active = player.getPlaybackQuality ? player.getPlaybackQuality() : 'Unavailable'; } catch (_) {}
-  try { available = player.getAvailableQualityLevels ? player.getAvailableQualityLevels() : []; } catch (_) {}
-  const display = value => value === 'default' ? 'Auto / adaptive' : (qualityLabels[value] || value || 'Not reported');
-  actual.textContent = display(active).toUpperCase();
-  details.innerHTML = '<div>Requested: <strong>' + escapeHtml(qualityLabels[requestedQuality] || requestedQuality) + '</strong></div>' +
-    '<div>Active stream: <strong class="' + (active && active !== 'default' ? 'good' : 'warn') + '">' + escapeHtml(display(active)) + '</strong></div>' +
-    '<div>Available levels: <strong>' + escapeHtml(available.length ? available.map(display).join(', ') : 'Not reported yet') + '</strong></div>';
+  const actualTag = document.getElementById('actual-quality');
+  const detailsBox = document.getElementById('quality-details');
+  if (!playerReady()) {
+    actualTag.textContent = 'DETECTING...';
+    return;
+  }
+
+  let activeQuality = 'default';
+  let availableLevels = [];
+
+  try {
+    if (typeof player.getPlaybackQuality === 'function') activeQuality = player.getPlaybackQuality();
+    if (typeof player.getAvailableQualityLevels === 'function') availableLevels = player.getAvailableQualityLevels();
+  } catch (_) {}
+
+  const formatDisplay = (q) => q === 'default' ? 'Auto (Adaptive)' : (qualityLabels[q] || q || 'Unknown');
+  actualTag.textContent = formatDisplay(activeQuality).toUpperCase();
+
+  detailsBox.innerHTML = `
+    <div>Requested: <strong>${escapeHtml(qualityLabels[requestedQuality] || requestedQuality)}</strong></div>
+    <div>Active Stream: <strong class="${activeQuality !== 'default' ? 'status-good' : 'status-warn'}">${escapeHtml(formatDisplay(activeQuality))}</strong></div>
+    <div>Available Levels: <strong>${escapeHtml(availableLevels.length ? availableLevels.map(formatDisplay).join(', ') : 'Determining...')}</strong></div>
+  `;
 }
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[char]));
 }
-function showToast(title, message, error=false) {
+
+/* Notification Toast Handler */
+function showToast(title, message, isError = false) {
   const toast = document.getElementById('notification-toast');
   document.getElementById('toast-title').textContent = title;
   document.getElementById('toast-message').textContent = message;
-  toast.classList.toggle('error', error);
-  toast.classList.add('show');
+  
+  toast.classList.toggle('error', isError);
+  toast.classList.add('active');
+
   clearTimeout(toastTimeout);
-  toastTimeout = setTimeout(() => toast.classList.remove('show'), 4200);
+  toastTimeout = setTimeout(() => {
+    toast.classList.remove('active');
+  }, 4000);
 }
+
+/* Target Processing */
 function parseVideoId(input) {
-  const value = input.trim();
-  if (/^[a-zA-Z0-9_-]{11}$/.test(value)) return value;
+  const val = input.trim();
+  if (/^[a-zA-Z0-9_-]{11}$/.test(val)) return val;
   try {
-    const url = new URL(value);
-    const host = url.hostname.replace(/^www\./,'').toLowerCase();
+    const url = new URL(val);
+    const host = url.hostname.replace(/^www\./, '').toLowerCase();
     if (host === 'youtu.be') return url.pathname.split('/').filter(Boolean)[0] || '';
     if (host.endsWith('youtube.com') || host === 'youtube-nocookie.com') {
       if (url.searchParams.get('v')) return url.searchParams.get('v');
       const parts = url.pathname.split('/').filter(Boolean);
-      if (['embed','shorts','live','v'].includes(parts[0])) return parts[1] || '';
+      if (['embed', 'shorts', 'live', 'v'].includes(parts[0])) return parts[1] || '';
     }
   } catch (_) {}
   return '';
 }
+
 function engageSearch() {
-  const input = document.getElementById('target-input').value;
-  const videoId = parseVideoId(input);
-  if (!input.trim()) return showToast('TARGET REQUIRED','Paste a YouTube URL or video ID first.',true);
-  if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) return showToast('INVALID TARGET','Could not find a valid 11-character YouTube video ID.',true);
-  if (!player || typeof player.loadVideoById !== 'function') return showToast('PLAYER INITIALIZING','Wait a moment and try again.',true);
+  const val = document.getElementById('target-input').value;
+  const id = parseVideoId(val);
+  
+  if (!val.trim()) return showToast('INPUT REQUIRED', 'Please paste a YouTube URL or Video ID.', true);
+  if (!id) return showToast('INVALID TARGET', 'Could not parse a valid 11-character video ID.', true);
+  if (!player || typeof player.loadVideoById !== 'function') return showToast('SYSTEM BUSY', 'Wait for player to finish initializing.', true);
+
   const wrapper = document.getElementById('video-wrapper');
   wrapper.classList.add('scanning');
-  document.getElementById('player-status').textContent = 'LOADING TARGET · ' + videoId;
+  document.getElementById('player-status').textContent = `LOADING TARGET STREAM // ${id}`;
   document.getElementById('playback-pill').textContent = 'LOADING';
-  player.loadVideoById({videoId});
-  showToast('TARGET ACQUIRED','Loading video ' + videoId + '.');
-  setTimeout(() => wrapper.classList.remove('scanning'), 1600);
+
+  player.loadVideoById({ videoId: id });
+  showToast('TARGET ACQUIRED', `Loading stream ID: ${id}`);
+  
+  setTimeout(() => wrapper.classList.remove('scanning'), 1500);
 }
+
+/* Telemetry & Clocks */
 function formatTime(seconds) {
   if (!Number.isFinite(seconds) || seconds < 0) return '--:--';
-  const total = Math.floor(seconds), h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
-  const pad = n => String(n).padStart(2,'0');
+  const total = Math.floor(seconds);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const pad = n => String(n).padStart(2, '0');
   return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
 }
+
 function updateSystemClock() {
-  document.getElementById('sys-time').textContent = new Date().toLocaleTimeString('en-GB',{hour12:false});
+  document.getElementById('sys-time').textContent = new Date().toLocaleTimeString('en-GB', { hour12: false });
 }
+
 function startTimeTracking() {
   if (timeUpdateInterval) clearInterval(timeUpdateInterval);
   timeUpdateInterval = setInterval(() => {
@@ -295,26 +1123,35 @@ function startTimeTracking() {
       const current = Number(player.getCurrentTime()) || 0;
       const duration = Number(player.getDuration()) || 0;
       const remaining = Math.max(0, duration - current);
+
       if (duration > 0) {
         document.getElementById('time-remaining').textContent = formatTime(remaining);
-        document.getElementById('time-eta').textContent = new Date(Date.now() + remaining * 1000).toLocaleTimeString('en-GB',{hour12:false});
+        document.getElementById('time-eta').textContent = new Date(Date.now() + remaining * 1000).toLocaleTimeString('en-GB', { hour12: false });
       } else {
         document.getElementById('time-remaining').textContent = '--:--';
         document.getElementById('time-eta').textContent = '--:--:--';
       }
       refreshQuality();
     } catch (_) {}
-  }, 2500);
+  }, 2000);
 }
-function setUiScale(value) {
-  document.documentElement.style.setProperty('--scale', String(Number(value) || 1));
+
+function setUiScale(val) {
+  document.documentElement.style.setProperty('--ui-scale', String(Number(val) || 1));
 }
-document.getElementById('target-input').addEventListener('keydown', event => {
-  if (event.key === 'Enter') engageSearch();
+
+// Global Event Listeners
+document.getElementById('target-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') engageSearch();
 });
+
 document.addEventListener('fullscreenchange', () => {
-  if (document.fullscreenElement) showToast('FULLSCREEN ACTIVE','Press Esc to return to the console.');
+  if (document.fullscreenElement) {
+    showToast('FULLSCREEN ENGAGED', 'Press ESC to return to console layout.');
+  }
 });
+
+// Boot Sequence
 updateSystemClock();
 setInterval(updateSystemClock, 1000);
 </script>
